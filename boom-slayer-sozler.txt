@@ -1,0 +1,5 @@
+# Boom Slayer şarkı sözleri
+# Buraya sözleri yapıştır. Her satır şu biçimde olmalı:
+#   Şarkı sözü satırı: (0:01)
+# yani satırın sonunda parantez içinde başladığı dakika:saniye yazar.
+# '#' ile başlayan satırlar yok sayılır. Dosyayı kaydedince oyunda görünür.
