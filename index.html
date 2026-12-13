@@ -395,7 +395,7 @@ function sj(T0,v){let t=T0;const pT=PP(T0);for(let i=0;i<6;i++){const L=lmt(t,v.
 let AC=1,AB=null,AG=null,AX=[],AD=[],FOB=null,FOG=null,FF=[],FSP=null,SPA=[],SPQ=[],SPB=[],SPH=0;
 function mkc(w,h){const c=document.createElement("canvas");c.width=Math.ceil(w);c.height=Math.ceil(h);return c}
 function arrowPath(c,s,l){c.rotate([Math.PI,Math.PI/2,-Math.PI/2,0][l]);c.beginPath();c.moveTo(s,0);c.lineTo(0,-s);c.lineTo(0,-s*.45);c.lineTo(-s,-s*.45);c.lineTo(-s,s*.45);c.lineTo(0,s*.45);c.lineTo(0,s);c.closePath()}
-function buildSprites(){const d=cv.width/W,s=laneW*.34,pad=(SB||0)+8+s*.2,half=s+pad,sz=Math.ceil(half*2*d),th=cur&&cur.th,neon=th&&(th.k==="ame"||th.k==="forest"||th.k==="mech");SPH=half;SPA=[];SPQ=[];SPB=[];SPA2=[];SPQ2=[];
+function buildSprites(){const d=cv.width/W,s=laneW*.34,pad=(SB||0)+8,half=s+pad,sz=Math.ceil(half*2*d),th=cur&&cur.th,neon=th&&(th.k==="ame"||th.k==="forest"||th.k==="mech");SPH=half;SPA=[];SPQ=[];SPB=[];SPA2=[];SPQ2=[];
 const sets=th&&th.k==="mech"?[[th.col,th.col.map(x=>mixw(x,.15)),SPA,SPQ],[th.colR,th.colR.map(x=>mixw(x,.15)),SPA2,SPQ2]]:[[COL,COLL,SPA,SPQ]];
 for(let si=0;si<sets.length;si++){const P=sets[si][0],PL=sets[si][1],A=sets[si][2],Q=sets[si][3];
 for(let l=0;l<4;l++){let c0=mkc(sz,sz),c=c0.getContext("2d");c.translate(sz/2,sz/2);c.scale(d,d);c.__l=l;noteSprite(c,s,P[l],PL?PL[l]:P[l],SB?Math.max(SB,10):0);A.push(c0);
