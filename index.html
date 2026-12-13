@@ -242,7 +242,7 @@ function fmt(s){s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStar
 function mechOf(v){const m=new Set(),bt={};for(const a of v.m.n){if(a[2]>v.dn)continue;if(a[3]===1)m.add("L");if(a[3]===2)m.add("R");if(a[3]===3)m.add("B");bt[a[0]]=(bt[a[0]]||0)+1}if(Object.values(bt).some(c=>c>1))m.add("J");if(v.z||v.zt)m.add("Z");if(v.ls)m.add("K");if(v.sl)m.add("S");return[...m]}
 const MD={L:["Uzun ok","dokun ve tut, ucu çizgiye gelince bırak"],R:["Halkalı ok","vur, geri gelince bir kez daha vur"],B:["Bomba ok","sakın dokunma, geçmesine izin ver"],J:["Çift ok","iki yola aynı anda vur"],K:["Kayan hedef","vuruş çizgisi yukarı aşağı kayar, oklar çizgiye değdiği an bas"],S:["Kayarak basma","uzun okun sonunda parmağını kaldırmadan yan oka kayabilirsin"],Z:["Hız artışı","bazı bölümlerde oklar hızlanır"]};
 function openSD(v){RXSD=!!v.rx;const r=getRec(v),ms=mechOf(v);let h='<h1'+(v.th?' style="'+(v.th.fr==="forest"?'color:#4dffb8;text-shadow:0 0 14px #19b4ffaa':v.th.fr==="ame"?'color:#c084fc;text-shadow:0 0 14px #ff4fa8aa':v.th.fr==="red"?'color:#ff4d4d;text-shadow:0 0 14px #e11d2e99':v.th.k==="fire"?'color:#ff7a2a;text-shadow:0 0 14px #ff4a0099':'color:#ff6eb4;text-shadow:0 0 14px #ff3d9a99')+'"':'')+'>'+v.n+'</h1><div class="sub">'+(v.by||"")+'</div><div class="sub">'+v.d+' · BPM '+v.m.bpm+' · '+fmt(v.ln||v.m.dur)+'</div>';
-h+='<div class="sg"><div>Rekor<b>'+(r.s?r.s:"-")+'</b></div><div>Rank<b style="color:'+(r.r>=0?RC[r.r]:"inherit")+'">'+(r.r>=0?RK[r.r]:"-")+'</b></div><div>En yüksek kombo<b>'+(r.c?r.c:"-")+'</b></div><div>FC puanı<b style="color:'+(r.fc?"#ffb020":"inherit")+'">'+(r.fc?"+"+fcPts(v):"("+fcPts(v)+")")+'</b></div></div>';
+h+='<div class="sg"><div>Rekor<b>'+(r.s?r.s:"-")+'</b></div><div>Rank<b style="color:'+(r.r>=0?RC[r.r]:"inherit")+'">'+(r.r>=0?RK[r.r]:"-")+'</b></div><div>En yüksek kombo<b>'+(r.c?r.c:"-")+'</b></div><div>Full combo<b style="color:'+(r.fc?"#ffb020":"inherit")+'">'+(r.fc?"FC":"-")+'</b></div></div>';
 h+='<div class="mc"><div><b>Normal ok</b> <span>çizgiye gelince vur</span></div>';for(const k of ms){const md=k==="Z"&&v.zt?["BPM değişimi","oklar şarkının bölümlerine göre hızlanır, yavaşlar"]:MD[k];h+='<div'+(k==="B"?' class="bm"':"")+'><b>'+md[0]+'</b> <span>'+md[1]+'</span></div>'};h+='</div><button id="sgo">Başla</button><button id="slb">Sıralama</button><button id="sbk">Geri</button>';
 const e=$("sd");e.innerHTML=h;$("menu").style.display="none";e.style.display="flex";$("sgo").onclick=()=>needNick(()=>{e.style.display="none";start(v)});$("slb").onclick=()=>{e.style.display="none";lbOpen(v.n,()=>{e.style.display="flex"})};$("sbk").onclick=()=>{e.style.display="none";menuInit();$("menu").style.display="flex"}}
 function bestR(v){try{const b=JSON.parse(localStorage.getItem("nr_"+v.n)||"null");return b?b.r:-1}catch(e){return -1}}
@@ -282,11 +282,11 @@ const SBU="https://hdokfzwcqpvwswapabzs.supabase.co",SK="sb_publishable_3D2Ylaau
 let NICK="",PID="";
 try{NICK=localStorage.getItem("nr_nick")||"";PID=localStorage.getItem("nr_pid")||""}catch(e){}
 if(!PID){PID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});try{localStorage.setItem("nr_pid",PID)}catch(e){}}
-const FCP={"Basit":100,"Kolay":250,"Normal":500,"Zor":1000,"Insane":2000};
+const FCP={"Basit":30000,"Kolay":45000,"Normal":80000,"Zor":130000,"Insane":240000};
 function fcPts(v){return FCP[v.d]||0}
 function fcPtsOf(song){const v=LV.find(x=>x.n===song);return v?fcPts(v):0}
-function myFcPts(){let t=0;for(const v of LV)if(getRec(v).fc)t+=fcPts(v);return t}
-async function fcBoard(){const by={};for(let off=0;off<5000;off+=1000){const r=await sbq("scores?select=player_id,nickname,song&fc=eq.true&order=player_id&limit=1000&offset="+off);if(!r.ok)throw 0;const a=await r.json();for(const x of a){const p=fcPtsOf(x.song);if(!p)continue;const q=by[x.player_id]||(by[x.player_id]={player_id:x.player_id,nickname:x.nickname,pts:0,n:0});q.pts+=p;q.n++}if(a.length<1000)break}return Object.values(by).sort((a,b)=>b.pts-a.pts||b.n-a.n).slice(0,100)}
+async function fcMap(){const by={};for(let off=0;off<5000;off+=1000){const r=await sbq("scores?select=player_id,song&fc=eq.true&order=player_id&limit=1000&offset="+off);if(!r.ok)throw 0;const a=await r.json();for(const x of a){const p=fcPtsOf(x.song);if(!p)continue;const q=by[x.player_id]||(by[x.player_id]={pts:0,n:0});q.pts+=p;q.n++}if(a.length<1000)break}return by}
+async function genBoard(){const r=await sbq("genel?select=player_id,nickname,fc_count,total&order=total.desc,fc_count.desc&limit=300");if(!r.ok)throw 0;const rows=await r.json();let m={};try{m=await fcMap()}catch(e){}for(const x of rows){const q=m[x.player_id];x.fcn=q?q.n:0;x.rank=Number(x.total)+(q?q.pts:0)}return rows.sort((p,q)=>q.rank-p.rank||q.fcn-p.fcn).slice(0,100)}
 function sbq(path,o){return fetch(SBU+"/rest/v1/"+path,Object.assign({headers:{apikey:SK,"Content-Type":"application/json"}},o||{}))}
 async function sendScore(song,score,fc,combo){try{const r=await sbq("rpc/submit_score",{method:"POST",body:JSON.stringify({p_player:PID,p_nick:NICK,p_song:song,p_score:score,p_fc:!!fc,p_combo:combo})});return r.ok}catch(e){return false}}
 function pendGet(){try{return JSON.parse(localStorage.getItem("nr_pend")||"[]")}catch(e){return[]}}
@@ -297,7 +297,7 @@ if(el())el().textContent="Skor gönderiliyor…";const ok=await sendScore(song,s
 if(!ok){const a=pendGet();a.push({s:song,v:score,f:fc,c:combo});pendSet(a)}
 if(!el())return;if(!ok){el().textContent="Gönderilemedi, internet gelince tekrar denenecek";return}
 try{const rows=await lbFetch(song),i=rows.findIndex(r=>r.player_id===PID);if(el())el().textContent=i>=0?"Sıralamadaki yerin: #"+(i+1):"Skor sıralamaya gönderildi"}catch(e){if(el())el().textContent="Skor sıralamaya gönderildi"}}
-function lbFetch(sel){if(sel==="__f")return fcBoard();const q=sel==="__g"?"genel?select=player_id,nickname,fc_count,total&order=total.desc,fc_count.desc&limit=100":"scores?select=player_id,nickname,score,fc,best_combo&song=eq."+encodeURIComponent(sel)+"&order=score.desc,fc.desc&limit=100";return sbq(q).then(r=>{if(!r.ok)throw 0;return r.json()})}
+function lbFetch(sel){if(sel==="__g")return genBoard();const q=sel==="__g"?"genel?select=player_id,nickname,fc_count,total&order=total.desc,fc_count.desc&limit=100":"scores?select=player_id,nickname,score,fc,best_combo&song=eq."+encodeURIComponent(sel)+"&order=score.desc,fc.desc&limit=100";return sbq(q).then(r=>{if(!r.ok)throw 0;return r.json()})}
 function syncLocal(){if(!NICK)return;for(const v of LV){const r=getRec(v);if(r.s>0)sendScore(v.n,r.s,r.fc,r.c).then(ok=>{if(!ok){const a=pendGet();a.push({s:v.n,v:r.s,f:r.fc,c:r.c});pendSet(a)}})}}
 function nickScreen(cb,canCancel){const e=$("nk");e.innerHTML='<h1>Takma ad</h1><div class="sub">Sıralamada bu isimle görüneceksin</div><input id="nki" maxlength="16" placeholder="Takma adın" autocomplete="off"><button id="nko">Kaydet</button>'+(canCancel?'<button id="nkc">Vazgeç</button>':'');
 if(canCancel)$("nki").value=NICK;
@@ -306,22 +306,22 @@ if(canCancel)$("nkc").onclick=()=>{e.style.display="none";cb()};e.style.display=
 function needNick(cb){if(NICK)cb();else nickScreen(cb,false)}
 function nameHue(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%360;return h}
 function lbOpen(sel,back){const e=$("lb");let cur0=sel;$("home").style.display="none";$("menu").style.display="none";e.style.display="flex";
-const names=["__g","__f"].concat(LV.map(v=>v.n));
+const names=["__g"].concat(LV.map(v=>v.n));
 function draw(){e.innerHTML='<div class="lbh"><button id="lbk" class="bk">‹ Geri</button><h1>Sıralama</h1></div><div class="chips" id="lch"></div><div class="lbs" id="lbs"></div><div class="lbl" id="lrw"></div><div class="lbf"><button id="lnk">Hesabım</button></div>';
-const ch=$("lch");for(const n of names){const b=document.createElement("button");b.textContent=n==="__g"?"Genel":n==="__f"?"FC Puanı":n;if(n===cur0)b.className="on";b.onclick=()=>{cur0=n;draw()};ch.appendChild(b)}
+const ch=$("lch");for(const n of names){const b=document.createElement("button");b.textContent=n==="__g"?"Genel":n;if(n===cur0)b.className="on";b.onclick=()=>{cur0=n;draw()};ch.appendChild(b)}
 const on=ch.querySelector(".on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"});
-const w=$("lrw"),sm=$("lbs"),g0=cur0==="__g",f0=cur0==="__f";sm.textContent=g0?"Genel sıralama · toplam skora göre":f0?"FC Puanı · level zorluğuna göre, ana skora eklenmez":cur0+" · her oyuncunun en yüksek skoru";
+const w=$("lrw"),sm=$("lbs"),g0=cur0==="__g";sm.textContent=g0?"Genel sıralama · toplam skor + FC":cur0+" · her oyuncunun en yüksek skoru";
 for(let i=0;i<7;i++){const k=document.createElement("div");k.className="lr sk";w.appendChild(k)}
 const mine=cur0;
 lbFetch(cur0).then(rows=>{if(mine!==cur0)return;w.textContent="";
 if(!rows.length){const m=document.createElement("div");m.className="lbe";m.textContent="Henüz kimse yok.\nİlk skoru sen yaz!";w.appendChild(m);return}
-const i0=rows.findIndex(r=>r.player_id===PID);sm.textContent=(g0?"Genel":f0?"FC Puanı":cur0)+" · "+(i0>=0?"Senin sıran: #"+(i0+1):"Senin sıran: ilk 100 dışı")+" · "+rows.length+" oyuncu";
+const i0=rows.findIndex(r=>r.player_id===PID);sm.textContent=(g0?"Genel":cur0)+" · "+(i0>=0?"Senin sıran: #"+(i0+1):"Senin sıran: ilk 100 dışı")+" · "+rows.length+" oyuncu";
 rows.forEach((r,i)=>{const d=document.createElement("div");d.className="lr"+(i<3?" p"+(i+1):"")+(r.player_id===PID?" me":"");
 const rk=document.createElement("b");rk.className="rk2";rk.textContent=i<3?["🥇","🥈","🥉"][i]:i+1;
 const av=document.createElement("span");av.className="av";av.textContent=(r.nickname||"?").trim().charAt(0).toUpperCase();av.style.background="hsl("+nameHue(r.nickname||"")+",62%,46%)";if(r.player_id===PID){av.textContent="";av.style.background="none";av.appendChild(avatarEl(36))}
 const mid=document.createElement("span");mid.className="mid";const nm=document.createElement("span");nm.className="nm";nm.textContent=r.nickname;const sb=document.createElement("span");sb.className="sb";
 const sc=document.createElement("span");sc.className="sc";
-if(g0){sc.textContent=Number(r.total).toLocaleString("tr-TR");sb.textContent="Toplam skor"}else if(f0){sc.textContent=Number(r.pts).toLocaleString("tr-TR");sb.textContent=r.n+" FC level";const f=document.createElement("span");f.className="fcb";f.textContent="FC";nm.appendChild(f)}
+if(g0){sc.textContent=Number(r.total).toLocaleString("tr-TR");sb.textContent="Toplam skor";if(r.fcn>0){const f=document.createElement("span");f.className="fcb";f.textContent=r.fcn+" FC";nm.appendChild(f)}}
 else{sc.textContent=Number(r.score).toLocaleString("tr-TR");sb.textContent=r.best_combo?"En yüksek kombo "+r.best_combo:"";if(r.fc){const f=document.createElement("span");f.className="fcb";f.textContent="FC";nm.appendChild(f)}}
 mid.appendChild(nm);mid.appendChild(sb);d.appendChild(rk);d.appendChild(av);d.appendChild(mid);d.appendChild(sc);w.appendChild(d)})}).catch(()=>{if(mine===cur0){w.textContent="";const m=document.createElement("div");m.className="lbe";m.textContent="Sıralama yüklenemedi.\nİnternetini kontrol et.";w.appendChild(m)}});
 $("lnk").onclick=()=>{e.style.display="none";acOpen(()=>{e.style.display="flex";draw()})};
@@ -352,7 +352,7 @@ function showRes(ok){const r=$("res");if(tut){r.textContent="Eğitim bitti.";$("
 const[a,i]=rank(),old=getRec(cur),fcOk=ok&&!cM&&!cB,nb=ok&&score>old.s,nc=mxC>old.c;
 const rec={s:ok?Math.max(score,old.s):old.s,r:ok?Math.max(i,old.r):old.r,c:Math.max(mxC,old.c),fc:old.fc||fcOk?1:0};setRec(cur,rec);menuInit();
 const pct=Math.round(a*100);let h="";
-if(ok){h+='<div class="rk" style="color:'+RC[i]+'">'+RK[i]+'</div>'+(fcOk?'<div class="fc">FULL COMBO</div><div class="nr">'+(old.fc?"FC puanı daha önce alındı":"+"+fcPts(cur)+" FC puanı (ana skora eklenmez)")+'</div>':'')+'<div class="rt">'+cur.n+'</div><div class="big" style="font-size:26px;font-weight:700">'+score+'</div>'+(nb?'<div class="nr">Yeni rekor!</div>':'')}
+if(ok){h+='<div class="rk" style="color:'+RC[i]+'">'+RK[i]+'</div>'+(fcOk?'<div class="fc">FULL COMBO</div><div class="nr">'+(old.fc?"FC sıralamada zaten sayıldı":"Sıralamana FC eklendi")+'</div>':'')+'<div class="rt">'+cur.n+'</div><div class="big" style="font-size:26px;font-weight:700">'+score+'</div>'+(nb?'<div class="nr">Yeni rekor!</div>':'')}
 else{const pr=Math.min(100,Math.round(100*au.currentTime/(au.duration||cur.m.dur)));h+='<h1 style="color:#ff5a5a">Can bitti</h1><div class="rt">'+cur.n+'</div><div class="sub">Şarkının %'+pr+'\'ine geldin</div><div class="pb"><i style="width:'+pr+'%"></i></div><div class="big" style="font-size:22px;font-weight:700">'+score+'</div>'}
 h+='<div class="sg"><div>Doğruluk<b>%'+pct+'</b></div><div>En yüksek kombo<b>'+mxC+'</b></div><div>Mükemmel<b>'+cP+'</b></div><div>İyi<b>'+cG+'</b></div><div>Kaçırdın<b>'+cM+'</b></div><div>Bomba<b>'+cB+'</b></div></div>'+(nc&&mxC?'<div class="nr">Yeni kombo rekoru!</div>':'')+'<div class="sub" id="sbs"></div><button id="rr">'+(ok?"Tekrar oyna":"Tekrar dene")+'</button><button id="rl">Sıralama</button><button id="rq">Bölümler</button>';
 const e=$("rs");e.innerHTML=h;e.style.display="flex";const v=cur;$("rr").onclick=()=>{e.style.display="none";start(v)};$("rl").onclick=()=>{e.style.display="none";lbOpen(v.n,()=>{e.style.display="flex"})};if(ok)submitRes(v.n,score,fcOk,mxC);$("rq").onclick=()=>{e.style.display="none";$("menu").style.display="flex"}}
@@ -518,7 +518,7 @@ const chg=+lsGet("nr_nchg","0"),phu=lsGet("nr_phu","")==="1",ph=lsGet("nr_photo"
 e.innerHTML='<div class="lbh"><button id="ack" class="bk">‹ Geri</button><h1>Hesabım</h1></div><div class="acs" id="acs"></div>';const s=$("acs");
 const card=document.createElement("div");card.className="acd";card.appendChild(avatarEl(84));
 const mid=document.createElement("div");mid.style.cssText="flex:1;min-width:0;text-align:left";const nm=document.createElement("div");nm.className="acn";nm.textContent=NICK||"Oyuncu";const sub=document.createElement("div");sub.className="acsub";sub.textContent="El Voxi oyuncu kartı";mid.appendChild(nm);mid.appendChild(sub);card.appendChild(mid);s.appendChild(card);
-const st=document.createElement("div");st.className="ast";for(const x of[["Biten level",fin+"/"+LV.length],["FC",fc],["Toplam skor",tot.toLocaleString("tr-TR")],["FC puanı",myFcPts().toLocaleString("tr-TR")],["En yüksek kombo",bc]]){const d=document.createElement("div");d.textContent=x[0];const b=document.createElement("b");b.textContent=x[1];d.appendChild(b);st.appendChild(d)}s.appendChild(st);
+const st=document.createElement("div");st.className="ast";for(const x of[["Biten level",fin+"/"+LV.length],["FC",fc],["Toplam skor",tot.toLocaleString("tr-TR")],["En yüksek kombo",bc]]){const d=document.createElement("div");d.textContent=x[0];const b=document.createElement("b");b.textContent=x[1];d.appendChild(b);st.appendChild(d)}s.appendChild(st);
 const h1=document.createElement("div");h1.className="sec";h1.textContent="Profil resmi";s.appendChild(h1);
 const gr=document.createElement("div");gr.className="pgrid";
 for(let i=0;i<10;i++){const op=ppOpen(i),b=document.createElement("button");b.className="pp"+(sel==="p"+(i+1)?" on":"")+(op?"":" lk");b.innerHTML=ppSvg(i);b.onclick=()=>{if(op){lsSet("nr_av","p"+(i+1));syncProfile();draw()}else{const m=$("ppm");m.textContent=PPN[i][0]+" için "+PPN[i][1]+" levelini bitir."}};gr.appendChild(b)}
