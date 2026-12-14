@@ -409,12 +409,12 @@ const e=$("rs");e.innerHTML=h;e.style.display="flex";const v=cur;$("rr").onclick
 var msgU="";const BKS=new WeakSet();function bk(c){if(!BKS.has(c)){BKS.add(c);const x=c.getContext("2d");x.save();x.setTransform(1,0,0,1,0,0);x.fillStyle="rgba(6,6,18,.2)";x.fillRect(0,0,c.width,c.height);x.restore()}return c}
 function say(m){msg=m;msgU=m.toLocaleUpperCase("tr-TR");msgT=performance.now()}
 function cvShow(on){cv.style.visibility=on?"visible":"hidden";if(on)LF=0}
-function hit(l,dt){const p=dt<(cur&&cur.ut?.05:.08);p?cP++:cG++;if(cur&&cur.fx)burst(l);if(SET.vib&&navigator.vibrate)navigator.vibrate(8);combo++;if(combo>mxC)mxC=combo;score+=Math.round((p?300:100)*(1+Math.min(combo,50)/25));hp=Math.min(1,hp+(p?.025:.012));say(p?"Mükemmel":"İyi");fx.push([l,performance.now()])}
+function hit(l,dt){const p=dt<.08;p?cP++:cG++;if(cur&&cur.fx)burst(l);if(SET.vib&&navigator.vibrate)navigator.vibrate(8);combo++;if(combo>mxC)mxC=combo;score+=Math.round((p?300:100)*(1+Math.min(combo,50)/25));hp=Math.min(1,hp+(p?.025:.012));say(p?"Mükemmel":"İyi");fx.push([l,performance.now()])}
 function boom(o){o.s=9;if(cur.th&&cur.th.k==="fire")addExp(o.l,1);cB++;combo=0;hp-=tut?0:.22;say("Bomba!");bfT=performance.now();if(SET.vib&&navigator.vibrate)navigator.vibrate([30,40,60]);if(!RM)for(let i=0;i<22;i++){const a=Math.random()*6.283,s=120+Math.random()*260;PT.push({x:o.l*laneW+laneW/2,y:hl,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:i%2?"#ff4040":"#ffb020",r:2+Math.random()*3,b:1})}}
 let eRun=0,eT=-9;
 function emptyPress(n){if(tut)return;if(n-eT>1.2)eRun=0;eT=n;eRun++;if(eRun>=2){hp-=.04;say("Boşa bastın!");if(SET.vib&&navigator.vibrate)navigator.vibrate(20)}}
 function miss(){cM++;combo=0;hp-=tut?0:.07;say("Kaçırdın")}
-function press(l,sl){if(!run)return;const n=clk();if(tut)secretFeed(l);let b=null,bd=cur&&cur.ut?.12:.2;
+function press(l,sl){if(!run)return;const n=clk();if(tut)secretFeed(l);let b=null,bd=.2;
 for(let i=NS;i<NE;i++){const o=notes[i];if(o.l!==l||o.ty===3)continue;let d=null;
 if(o.s===0)d=Math.abs(n-o.t);else if(o.s===1)d=Math.abs(n-o.t2);
 if(d!==null&&d<bd){bd=d;b=o}}
@@ -712,7 +712,7 @@ let UTSD=0,RXSD=0,RXB=null,RXD=1,PXC=4,RXCY=0,RXCH=0,RXK=[],RXT=[],RXTS=[];
 function FT(w,px){if(cur&&cur.ut)return "400 "+Math.round(px*1.15)+"px UT,monospace";return RXON?"400 "+Math.max(8,Math.round(px*.72))+"px 'Press Start 2P',monospace":w+" "+px+"px 'Exo 2',sans-serif"}
 function rp(cx,y,r){if(RXON)g.rect(cx-r,y-r,r*2,r*2);else g.arc(cx,y,r,0,7)}
 function pxMask(l){const G=15,m=new Uint8Array(G*G);for(let y=0;y<13;y++)for(let x=0;x<13;x++){let on=0;if(x<=6&&y>=4&&y<=8)on=1;else if(x>=5){const h=Math.floor((12-x)*6/7+.5);if(Math.abs(y-6)<=h)on=1}if(!on)continue;let X=x,Y=y;if(l===0)X=12-x;else if(l===1){X=12-y;Y=x}else if(l===2){X=y;Y=12-x}m[(Y+1)*G+X+1]=1}return m}
-function utSprites(){const d=cv.width/W,s=laneW*.34,half=s*.78+4,sz=Math.ceil(half*2*d),G=32,cell=Math.max(1,Math.floor(sz/G)),off=Math.round((sz-G*cell)/2);g.imageSmoothingEnabled=false;hitY=H*.86;spd=hitY/1.5*LSP;SPH=half;SPA=[];SPQ=[];SPB=[];SPA2=[];SPQ2=[];
+function utSprites(){const d=cv.width/W,s=laneW*.34,half=s+8,sz=Math.ceil(half*2*d),G=32,cell=Math.max(1,Math.floor(sz/G)),off=Math.round((sz-G*cell)/2);g.imageSmoothingEnabled=false;SPH=half;SPA=[];SPQ=[];SPB=[];SPA2=[];SPQ2=[];
 const loc=(x,y)=>{const h=Math.abs(y-31.5);let m=0,dt=0;if(x>=5&&x<=34&&h<=10)m=1;if(x>=28&&x<=59&&h<=(59.5-x)*26/31.5)m=1;if(m){if(y===31||y===32){if(x>=12&&x<=46)dt=1}if(x>=36&&Math.abs(h-(57-x)*26/31.5*.62)<1.1&&x<=52)dt=1;if(x>=8&&x<=10&&((y>=25&&y<=27)||(y>=36&&y<=38)))dt=1}return[m,dt]};
 const mk=()=>{const c=mkc(G,G);return[c,c.getContext("2d")]};
 const fin=c64=>{const c0=mkc(sz,sz),c=c0.getContext("2d");c.imageSmoothingEnabled=false;c.drawImage(c64,0,0,G,G,off,off,G*cell,G*cell);return c0};
@@ -1101,8 +1101,8 @@ au.onended=()=>run&&end(true);au.onerror=()=>{if(run&&!tut&&!fb){fb=1;t0=perform
 
 function upd(n){nw(n);for(let i=NS;i<NE;i++){const o=notes[i];
 if(o.ty===3){if(o.s===0&&n>o.t+.16){o.s=8;if(cur.th&&cur.th.k==="fire")addExp(o.l,0)}continue}
-if(o.s===0&&n>o.t+(cur.ut?.12:.2)){o.s=9;miss()}
-else if(o.s===1&&n>o.t2+(cur.ut?.12:.2)){o.s=9;miss()}
+if(o.s===0&&n>o.t+.2){o.s=9;miss()}
+else if(o.s===1&&n>o.t2+.2){o.s=9;miss()}
 else if(o.s===3){if(n>=o.e)o.s=9;else if(!down[o.l]&&n<o.e-.2){o.s=9;miss()}}}
 if(hp<=0&&!tut)end(false)}
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,RXON?0:r);g.fill()}
