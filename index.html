@@ -409,12 +409,12 @@ const e=$("rs");e.innerHTML=h;e.style.display="flex";const v=cur;$("rr").onclick
 var msgU="";const BKS=new WeakSet();function bk(c){if(!BKS.has(c)){BKS.add(c);const x=c.getContext("2d");x.save();x.setTransform(1,0,0,1,0,0);x.fillStyle="rgba(6,6,18,.2)";x.fillRect(0,0,c.width,c.height);x.restore()}return c}
 function say(m){msg=m;msgU=m.toLocaleUpperCase("tr-TR");msgT=performance.now()}
 function cvShow(on){cv.style.visibility=on?"visible":"hidden";if(on)LF=0}
-function hit(l,dt){const p=dt<.08;p?cP++:cG++;if(cur&&cur.fx)burst(l);if(SET.vib&&navigator.vibrate)navigator.vibrate(8);combo++;if(combo>mxC)mxC=combo;score+=Math.round((p?300:100)*(1+Math.min(combo,50)/25));hp=Math.min(1,hp+(p?.025:.012));say(p?"Mükemmel":"İyi");fx.push([l,performance.now()])}
+function hit(l,dt){const p=dt<(cur&&cur.ut?.05:.08);p?cP++:cG++;if(cur&&cur.fx)burst(l);if(SET.vib&&navigator.vibrate)navigator.vibrate(8);combo++;if(combo>mxC)mxC=combo;score+=Math.round((p?300:100)*(1+Math.min(combo,50)/25));hp=Math.min(1,hp+(p?.025:.012));say(p?"Mükemmel":"İyi");fx.push([l,performance.now()])}
 function boom(o){o.s=9;if(cur.th&&cur.th.k==="fire")addExp(o.l,1);cB++;combo=0;hp-=tut?0:.22;say("Bomba!");bfT=performance.now();if(SET.vib&&navigator.vibrate)navigator.vibrate([30,40,60]);if(!RM)for(let i=0;i<22;i++){const a=Math.random()*6.283,s=120+Math.random()*260;PT.push({x:o.l*laneW+laneW/2,y:hl,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:i%2?"#ff4040":"#ffb020",r:2+Math.random()*3,b:1})}}
 let eRun=0,eT=-9;
 function emptyPress(n){if(tut)return;if(n-eT>1.2)eRun=0;eT=n;eRun++;if(eRun>=2){hp-=.04;say("Boşa bastın!");if(SET.vib&&navigator.vibrate)navigator.vibrate(20)}}
 function miss(){cM++;combo=0;hp-=tut?0:.07;say("Kaçırdın")}
-function press(l,sl){if(!run)return;const n=clk();if(tut)secretFeed(l);let b=null,bd=.2;
+function press(l,sl){if(!run)return;const n=clk();if(tut)secretFeed(l);let b=null,bd=cur&&cur.ut?.12:.2;
 for(let i=NS;i<NE;i++){const o=notes[i];if(o.l!==l||o.ty===3)continue;let d=null;
 if(o.s===0)d=Math.abs(n-o.t);else if(o.s===1)d=Math.abs(n-o.t2);
 if(d!==null&&d<bd){bd=d;b=o}}
@@ -1101,8 +1101,8 @@ au.onended=()=>run&&end(true);au.onerror=()=>{if(run&&!tut&&!fb){fb=1;t0=perform
 
 function upd(n){nw(n);for(let i=NS;i<NE;i++){const o=notes[i];
 if(o.ty===3){if(o.s===0&&n>o.t+.16){o.s=8;if(cur.th&&cur.th.k==="fire")addExp(o.l,0)}continue}
-if(o.s===0&&n>o.t+.2){o.s=9;miss()}
-else if(o.s===1&&n>o.t2+.2){o.s=9;miss()}
+if(o.s===0&&n>o.t+(cur.ut?.12:.2)){o.s=9;miss()}
+else if(o.s===1&&n>o.t2+(cur.ut?.12:.2)){o.s=9;miss()}
 else if(o.s===3){if(n>=o.e)o.s=9;else if(!down[o.l]&&n<o.e-.2){o.s=9;miss()}}}
 if(hp<=0&&!tut)end(false)}
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,RXON?0:r);g.fill()}
