@@ -718,7 +718,8 @@ let UTSD=0,RXSD=0,RXB=null,RXD=1,PXC=4,RXCY=0,RXCH=0,RXK=[],RXT=[],RXTS=[];
 function FT(w,px){if(cur&&cur.ut)return "400 "+Math.round(px*1.15)+"px UT,monospace";return RXON?"400 "+Math.max(8,Math.round(px*.72))+"px 'Press Start 2P',monospace":w+" "+px+"px 'Exo 2',sans-serif"}
 function rp(cx,y,r){if(RXON)g.rect(cx-r,y-r,r*2,r*2);else g.arc(cx,y,r,0,7)}
 function pxMask(l){const G=15,m=new Uint8Array(G*G);for(let y=0;y<13;y++)for(let x=0;x<13;x++){let on=0;if(x<=6&&y>=4&&y<=8)on=1;else if(x>=5){const h=Math.floor((12-x)*6/7+.5);if(Math.abs(y-6)<=h)on=1}if(!on)continue;let X=x,Y=y;if(l===0)X=12-x;else if(l===1){X=12-y;Y=x}else if(l===2){X=y;Y=12-x}m[(Y+1)*G+X+1]=1}return m}
-function utSprites(){const d=cv.width/W,s=laneW*.34,half=s+8,sz0=Math.ceil(half*2*d),G=32,cell=Math.max(1,Math.floor(sz0/G)),sz=G*cell;g.imageSmoothingEnabled=false;SPH=sz/d/2;SPA=[];SPQ=[];SPB=[];SPA2=[];SPQ2=[];
+let UTK={};function drawTint(k,l,cx,y){const S=SPH*2;let a=UTK[k];if(!a)a=UTK[k]=[];if(!a[l]){const src=SPA[l],c=mkc(src.width,src.height),x=c.getContext("2d");x.drawImage(src,0,0);x.globalCompositeOperation="multiply";x.fillStyle=FLC[k];x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation="destination-in";x.drawImage(src,0,0);a[l]=c}g.drawImage(a[l],cx-SPH,y-SPH,S,S)}
+function utSprites(){UTK={};const d=cv.width/W,s=laneW*.34,half=s+8,sz0=Math.ceil(half*2*d),G=32,cell=Math.max(1,Math.floor(sz0/G)),sz=G*cell;g.imageSmoothingEnabled=false;SPH=sz/d/2;SPA=[];SPQ=[];SPB=[];SPA2=[];SPQ2=[];
 const loc=(x,y)=>{const h=Math.abs(y-31.5);return(x>=5&&x<=34&&h<=10)||(x>=28&&x<=59&&h<=(59.5-x)*26/31.5)?1:0};
 const mk=()=>{const c=mkc(G,G);return[c,c.getContext("2d")]};
 const fin=c64=>{const c0=mkc(sz,sz),c=c0.getContext("2d");c.imageSmoothingEnabled=false;c.drawImage(c64,0,0,G,G,0,0,sz,sz);return c0};
@@ -1184,7 +1185,7 @@ function mk(arr,v){
 notes=arr.filter(a=>a[2]<=v.dn).map(a=>{const x=a[3]===2?Math.min(a[4],v.ec):a[4];return{t:a[0],vt:a[0],ve:a[0]+x,vt2:a[0]+2*x*BEAT,l:a[1],ty:a[3],x,s:0,t2:a[0]+2*x*BEAT,e:a[0]+x,ee:Math.max(a[0],a[3]===1?a[0]+x:0,a[3]===2?a[0]+2*x*BEAT:0)}});
 if(v.ls)for(const o of notes){o.t=sj(o.vt,v);o.e=sj(o.ve,v);o.t2=sj(o.vt2,v);o.ee=Math.max(o.t,o.ty===1?o.e:0,o.ty===2?o.t2:0)}
 for(const h of notes){if(h.ty!==1||h.del)continue;for(const o of notes)if(o!==h&&o.l===(h.l^1)&&((o.t>h.t-.15&&o.t<h.e+(v.sl?-.02:.25))||(o.ty===2&&o.t2>h.t-.15&&o.t2<h.e+(v.sl?-.02:.25))))o.del=1}
-notes=notes.filter(o=>!o.del);notes.sort((p,q)=>p.t-q.t);NS=0;NE=0}
+notes=notes.filter(o=>!o.del);notes.sort((p,q)=>p.t-q.t);NS=0;NE=0;if(v.fl){let ci=0;for(const o of notes){o.sk=0;const z=v.fl.find(z=>FLC[z[2]]&&z[2]!=="r"&&o.t>=z[0]&&o.t<z[1]);if(z&&o.ty!==3&&o.ty!==1&&(ci++%3)===0)o.sk=z[2]}}}
 const TUT=[[3,0,0,0,0],[4,1,0,0,0],[5,2,0,0,0],[6,3,0,0,0],[10,0,0,1,1.2],[13,3,0,1,1.2],[18,1,0,2,1],[22,2,0,2,2],[29,1,0,3,0],[30.5,3,0,0,0],[32,2,0,3,0],[32,0,0,0,0],[33.5,0,0,3,0],[33.5,3,0,0,0]];
 const TT=[[0,"Sol iki yol sol başparmağa,|sağ iki yol sağ başparmağa."],[2,"Ok çizgiye gelince|o yola dokun."],[8,"Uzun ok: dokun ve tut,|ucu çizgiye gelince bırak."],[16,"Halkalı ok: vur, geri gider,|tekrar gelince bir kez daha vur."],[26,"Bomba ok: kırmızı, fitilli.|Sakın vurma, geçmesine izin ver."],[35,"Hazırsın!"]];
 function startTut(){RXON=0;LTV=-2;cvShow(1);tut=1;fb=0;LYR=[];BC=BC0;SB=14;$("hud").style.color="";LSP=1;rs();BEAT=.68;cur=null;ZP=null;ZF=null;COL=COL0;COLL=null;sceneInit(null);buildSprites();PT=[];$("hud").style.color="#fff";$("hud").style.display="flex";mk(TUT,{dn:1,ec:3});score=0;combo=0;cP=cG=cM=cB=mxC=0;paused=0;hp=.5;fx=[];t0=performance.now();run=true;$("home").style.display="none";requestAnimationFrame(loop)}
@@ -1216,7 +1217,7 @@ if(o.s===1){const f=(n-o.t)/(o.t2-o.t);y=hl-o.x*BEAT*spd*mz*(cur&&cur.rh||1)*(1-
 else if(o.s===3){y=hl;const tl=(PP(o.ve)-PP(n))*spd+(hl-hitY);tail(cx,y,tl,c,o.l)}
 else{y=hitY-(PP(o.vt)-PP(n))*spd;if(o.ty===1){const tl=(PP(o.ve)-PP(o.vt))*spd;tail(cx,y,tl,c,o.l)}}
 if(y<-60||y>H+60)continue;let cl=0;if(o.cl&&RXON&&y<RXCY+RXCH){cl=1;g.save();g.beginPath();g.rect(0,RXCY+RXCH*.2,W,H);g.clip()}
-if(o.ty===3){const sc=laneW*.34;if(o.s===8)g.globalAlpha=.4;g.drawImage(SPB[o.l],cx-SPH,y-SPH,SPH*2,SPH*2);g.fillStyle=Math.sin(now/50)>0?"#ffd34d":"#ff7a1a";if(RXON)g.fillRect(Math.round((cx+sc*.7)/PXC)*PXC,Math.round((y-sc*.6)/PXC)*PXC,PXC*2,PXC*2);else{g.beginPath();g.arc(cx+sc*.7,y-sc*.6,sc*.15,0,7);g.fill()}g.globalAlpha=1;continue}drawNote(o.l,cx,y);if(cl)g.restore();
+if(o.ty===3){const sc=laneW*.34;if(o.s===8)g.globalAlpha=.4;g.drawImage(SPB[o.l],cx-SPH,y-SPH,SPH*2,SPH*2);g.fillStyle=Math.sin(now/50)>0?"#ffd34d":"#ff7a1a";if(RXON)g.fillRect(Math.round((cx+sc*.7)/PXC)*PXC,Math.round((y-sc*.6)/PXC)*PXC,PXC*2,PXC*2);else{g.beginPath();g.arc(cx+sc*.7,y-sc*.6,sc*.15,0,7);g.fill()}g.globalAlpha=1;continue}if(o.sk&&SPA.length)drawTint(o.sk,o.l,cx,y);else drawNote(o.l,cx,y);if(cl)g.restore();
 if(o.ty===2&&o.s===0){const rr2=laneW*.43;g.strokeStyle=c;g.lineWidth=4;g.beginPath();rp(cx,y,rr2);g.stroke();g.strokeStyle="#fff";g.lineWidth=1.5;g.beginPath();rp(cx,y,rr2-3);g.stroke();const bx=cx+rr2*.72,by=y-rr2*.72,br=nh*.42;g.fillStyle="#0b0a1c";g.beginPath();g.arc(bx,by,br,0,7);g.fill();g.strokeStyle=c;g.lineWidth=2;g.stroke();g.fillStyle="#fff";g.font="900 "+br*1.3+"px 'Exo 2',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(o.x,bx,by+1)}}
 if(rvs!==1)g.restore();g.shadowBlur=0;
 if(RXON&&!cur.rk)rxClouds(n,now);if(cur&&cur.fx)fxTop(now);
