@@ -324,7 +324,7 @@ const LV=[{n:"Jumper",by:"Waterflame",d:"Basit",dn:.3,ec:2,sp:1,bt:.68,m:MAP1,a:
 let FL={sp:0,ar:""};try{Object.assign(FL,JSON.parse(localStorage.getItem("nr_flt")||"{}"))}catch(e){}
 let TAB=0;try{TAB=+localStorage.getItem("nr_tab")||0}catch(e){}
 function utCount(){let k=0;for(const v of LV)if(v.rx&&getRec(v).r>=0)k++;return Math.min(3,k)}
-function finOpen(){try{return localStorage.getItem("nr_fin")==="1"}catch(e){return false}}
+function finOpen(){try{if(localStorage.getItem("nr_fin")==="1")return true;const v=LV.find(x=>x.n==="Your Best Nightmare");if(v&&getRec(v).r>=0){localStorage.setItem("nr_fin","1");return true}}catch(e){}return false}
 function utOpen(){try{if(localStorage.getItem("nr_uto")==="1")return true}catch(e){}if(utCount()>=3){try{localStorage.setItem("nr_uto","1")}catch(e){}return true}return false}
 function artistsOf(v){return v.by.split(/\s+(?:x|&|ft\.)\s+/i).map(t=>t.trim())}
 function fltSave(){try{localStorage.setItem("nr_flt",JSON.stringify(FL))}catch(e){}}
